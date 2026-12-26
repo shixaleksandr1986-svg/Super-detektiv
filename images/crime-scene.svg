@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" role="img" aria-labelledby="t d">
+<title id="t">Кабинет Виктора Серова, место преступления</title><desc id="d">Ночной кабинет загородного отеля. На столе лежат бухгалтерская книга, два стакана и мастер-ключ. На стене часы показывают 22:17.</desc>
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#202b38"/><stop offset="1" stop-color="#090e15"/></linearGradient>
+ <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#354454"/><stop offset="1" stop-color="#18222e"/></linearGradient>
+ <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#292b31"/><stop offset="1" stop-color="#10151b"/></linearGradient>
+ <linearGradient id="lamp" x2="0" y2="1"><stop stop-color="#e9c47a" stop-opacity=".42"/><stop offset="1" stop-color="#e9c47a" stop-opacity="0"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="13"/></filter>
+</defs>
+<rect width="1200" height="650" fill="url(#bg)"/><rect x="0" y="0" width="1200" height="465" fill="url(#wall)"/><path d="M0 465H1200V650H0Z" fill="url(#floor)"/>
+<path d="M65 70H355V360H65Z" fill="#0b1723" stroke="#64788b" stroke-width="12"/><path d="M210 70V360M65 215H355" stroke="#64788b" stroke-width="8"/><path d="M75 80L345 80V350H75Z" fill="#142b40"/><path d="M90 95L330 95 330 340 90 340Z" fill="#132638"/><circle cx="275" cy="145" r="44" fill="#c6d6df" opacity=".14"/><path d="M0 465L1200 465" stroke="#56606b" stroke-width="5"/>
+<ellipse cx="760" cy="555" rx="340" ry="38" fill="#000" opacity=".5" filter="url(#shadow)"/>
+<!-- wall clock -->
+<circle cx="900" cy="145" r="76" fill="#111820" stroke="#b6a47e" stroke-width="8"/><circle cx="900" cy="145" r="62" fill="#ddd5c1"/><g stroke="#3a4147" stroke-width="4"><path d="M900 91V101M900 189V199M846 145H856M944 145H954"/></g><path d="M900 145L900 104M900 145L934 165" stroke="#222a31" stroke-width="6" stroke-linecap="round"/><circle cx="900" cy="145" r="6" fill="#9d4038"/><text x="900" y="245" text-anchor="middle" fill="#d2c4a4" font-family="Arial" font-size="17" letter-spacing="3">22:17</text>
+<!-- desk -->
+<path d="M420 375L1070 375 1135 440 365 440Z" fill="#604a37" stroke="#9a7954" stroke-width="7"/><path d="M400 440L450 440 430 610 380 610ZM1050 440L1100 440 1120 610 1070 610Z" fill="#3c3028"/><path d="M365 440H1135" stroke="#b18b5c" stroke-width="7"/>
+<!-- pool of lamp light -->
+<path d="M760 210L550 420H1060L880 210Z" fill="url(#lamp)"/>
+<!-- lamp -->
+<path d="M760 260L790 260 815 375H735Z" fill="#c5a36d"/><path d="M715 265Q775 180 835 265Z" fill="#d7b879" stroke="#8f744c" stroke-width="5"/><path d="M775 265V375" stroke="#d4b578" stroke-width="12"/><ellipse cx="775" cy="378" rx="52" ry="10" fill="#b28b56"/>
+<!-- ledger -->
+<g transform="rotate(-7 590 390)"><rect x="485" y="345" width="220" height="118" rx="5" fill="#d2c6a9" stroke="#6b5945" stroke-width="7"/><path d="M595 350V455" stroke="#8c7c62" stroke-width="3"/><g stroke="#77705f" stroke-width="3"><path d="M505 372H575M505 393H575M505 414H575M615 372H680M615 393H680M615 414H680"/></g><text x="595" y="440" text-anchor="middle" fill="#6a3d32" font-family="Arial" font-size="12" font-weight="bold">ВЕКТОР-СЕРВИС</text></g>
+<!-- two glasses -->
+<g fill="#a9c5d0" fill-opacity=".16" stroke="#c0d0d5" stroke-width="5"><path d="M850 360H900L893 420H857Z"/><path d="M920 360H970L963 420H927Z"/></g><path d="M854 384H896M924 384H966" stroke="#9b7a4d" stroke-width="4" opacity=".8"/>
+<!-- key -->
+<g transform="translate(1010 392) rotate(-18)"><circle cx="0" cy="0" r="17" fill="none" stroke="#d5b66e" stroke-width="8"/><path d="M16 0H82V13H68V25H55V13H16" fill="none" stroke="#d5b66e" stroke-width="8" stroke-linejoin="round"/></g><text x="1045" y="455" fill="#e1c47c" font-family="Arial" font-size="15" font-weight="bold">КЛЮЧ №01</text>
+<!-- evidence markers -->
+<g font-family="Arial" font-weight="bold" text-anchor="middle"><circle cx="900" cy="330" r="22" fill="#a63f3f" stroke="#f0d7b4" stroke-width="3"/><text x="900" y="338" fill="#fff" font-size="22">1</text><circle cx="594" cy="325" r="22" fill="#a63f3f" stroke="#f0d7b4" stroke-width="3"/><text x="594" y="333" fill="#fff" font-size="22">2</text><circle cx="995" cy="340" r="22" fill="#a63f3f" stroke="#f0d7b4" stroke-width="3"/><text x="995" y="348" fill="#fff" font-size="22">3</text></g>
+<rect x="28" y="570" width="390" height="48" rx="7" fill="#0b1119" opacity=".88"/><text x="48" y="601" fill="#d7c7a6" font-family="Arial" font-size="19" letter-spacing="2">КАБИНЕТ ВИКТОРА СЕРОВА · НОЧЬ</text>
+</svg>
