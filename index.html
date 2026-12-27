@@ -11,7 +11,7 @@
 <footer>ПОСЛЕДНИЙ СЛЕД · ИНТЕРАКТИВНЫЙ ДЕТЕКТИВ · АВТОСОХРАНЕНИЕ</footer></div>
 <script>
 const KEY='last_trace_001_v3';
-const initial={found:[],asked:[],notes:'',tab:'brief',selected:'',accused:'',reason:'',motive:'',method:'',attempts:0,finished:false,links:[]};
+const initial={found:[],asked:[],notes:'',tab:'brief',selected:'',accused:'',reason:'',motive:'',method:'',attempts:0,finished:false,links:[],interviews:{}};
 let s;try{s={...initial,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{s={...initial}}
 if(!localStorage.getItem(KEY)){try{const old=JSON.parse(localStorage.getItem('last_trace_001_v2')||'null');if(old){s.found=(old.found||[]).filter(x=>['body','clock','glasses','keylog','camera','mud','ledger','panel'].includes(x));s.asked=old.asked||[];s.notes=old.notes||''}}catch{}}
 const people=[
@@ -57,8 +57,38 @@ if(s.tab==='notes'){v.innerHTML=head('Блокнот детектива','Зам
 if(s.tab==='accuse')renderAccusation(v);
 save()
 }
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function localWitnessReply(p,question){
+const q=question.toLowerCase().replace(/ё/g,'е');
+const known=p.qa.find(([asked])=>{const words=asked.toLowerCase().replace(/ё/g,'е').replace(/[?.,!]/g,'').split(/\s+/).filter(w=>w.length>3);return words.some(w=>q.includes(w))});
+if(/где|куда|находил|были|мест|ушл|выходил|покидал/.test(q))return p.alibi+' Если хотите уточнить время или маршрут, задайте вопрос конкретнее.';
+if(/когда|во сколько|время|час|последн/.test(q))return known?known[1]:p.qa[0][1]+' Точное время я уже назвал(а), насколько помню.';
+if(/почему|зачем|мотив|выгод|деньг|долг|завещан|увольн|перевод/.test(q))return 'Я понимаю, почему вы спрашиваете. '+p.motive+' Но мотив ещё не означает, что я совершил(а) убийство.';
+if(/ключ|камер|код|панел|доступ|журнал/.test(q)){
+if(p.id==='pavel')return 'Я отвечал за смену и доступ к системе, этого не скрываю. Но сам факт доступа не доказывает, что я воспользовался им в ту ночь.';
+return 'У меня не было постоянного доступа к служебной панели. По вопросам ключей лучше сверить журнал и показания администратора.';
+}
+if(/видел|слышал|встречал|кто был|кто заходил|кто приходил/.test(q))return p.id==='irina'?'Я слышала шаги в коридоре, но лица не видела. Не стану придумывать то, чего не знаю.':'Я не могу достоверно сказать, кто находился в коридоре. Не хочу гадать.';
+if(/виктор|серов|погибш|убит|отношен|ссор|разговор/.test(q))return p.qa.find(([a])=>/виктор|спор|ссор|видели/.test(a.toLowerCase()))?.[1]||p.summary;
+if(known)return known[1];
+return 'Я не понимаю, к чему вы клоните. Спросите иначе. Я могу рассказать о своём алиби, отношениях с Виктором, мотивах или о том, что знаю о работе отеля.';
+}
 function openInterview(p){
-const v=document.querySelector('#view');const q=box('<div class="stamp">ПРОТОКОЛ ДОПРОСА</div><h2>'+p.name+'</h2><p class="muted">'+p.role+'</p>','card');p.qa.forEach(([question,answer],i)=>{const b=box('<b>'+question+'</b><br><button class="btn alt">Задать вопрос</button><div class="detail" hidden>'+answer+'</div>');b.querySelector('button').onclick=()=>{b.querySelector('.detail').hidden=false;b.querySelector('button').disabled=true;if(!s.asked.includes(p.id))s.asked.push(p.id);save()};q.append(b)});const confront=box('<h3>Предъявить материал</h3><p class="muted">Можно предъявить только уже изученные материалы. Реакция свидетеля фиксируется в протоколе.</p>');const sel=document.createElement('select');sel.innerHTML='<option value="">Выберите улику</option>'+clues.filter(c=>has(c.id)).map(c=>'<option value="'+c.id+'">'+c.name+'</option>').join('');confront.append(sel);const b=document.createElement('button');b.className='btn';b.textContent='Предъявить';b.onclick=()=>{const id=sel.value;if(!id)return;const responses={pavel:{panel:'Павел бледнеет. «Мой код? Его могли подсмотреть. Я не подходил к панели».',keybox:'«Ключ мог взять управляющий», — отвечает Павел, хотя журнал показывает, что тот уехал до начала ночной смены.',ledger:'Павел долго смотрит на страницу. «Это не моя фирма». Он не объясняет совпадение номера телефона.',printer:'Павел утверждает, что отчёт мог распечататься автоматически. На вопрос о пустом кресле отвечает уклончиво.'},elena:{glasses:'Елена подтверждает, что заходила к Виктору раньше вечером, но отрицает, что оставалась с ним после ужина.',clock:'«Он всегда говорил, что часы спешат», — отвечает Елена. Проверить это пока нечем.'},mark:{ledger:'Марк говорит, что подозревал Виктора в махинациях, но не знал получателя переводов.',keylog:'Марк отрицает, что возвращался в отель после отъезда.'},irina:{mud:'Ирина подтверждает, что ходила через коридор с коробками, но не может назвать точное время.',glasses:'Ирина говорит, что бокалы из кабинета мыла только горничная по утрам.'}};const msg=(responses[p.id]&&responses[p.id][id])||'Подозреваемый не может объяснить эту улику. Ответ записан, но сам по себе не доказывает причастность.';const out=box('<div class="detail">'+msg+'</div>');confront.append(out);b.disabled=true;save()};confront.append(b);q.append(confront);const close=document.createElement('button');close.className='btn alt';close.textContent='Вернуться к подозреваемым';close.onclick=()=>render();q.append(close);v.innerHTML='';v.append(q)
+const v=document.querySelector('#view');const q=box('<div class="stamp">ПРОТОКОЛ ДОПРОСА · СВОБОДНЫЙ ВОПРОС</div><h2>'+p.name+'</h2><p class="muted">'+p.role+' · '+p.age+' лет</p><p>'+p.summary+'</p><div class="detail"><b>Алиби:</b> '+p.alibi+'</div>','card');
+const history=s.interviews[p.id]||[];
+const transcript=box('<h3>Ход допроса</h3><div id="transcript" aria-live="polite"></div>');
+const list=transcript.querySelector('#transcript');
+function draw(){list.innerHTML='';if(!history.length)list.innerHTML='<p class="muted">Допрос ещё не начат. Задайте первый вопрос своими словами.</p>';history.forEach(item=>{const row=document.createElement('div');row.className='evidence';row.innerHTML='<b>Следователь:</b> '+escapeHtml(item.question)+'<br><b>'+escapeHtml(p.name)+':</b> '+escapeHtml(item.answer);list.append(row)})}
+draw();q.append(transcript);
+const askBox=box('<h3>Ваш вопрос</h3><p class="muted">Пишите свободно. Персонаж отвечает по известным ему обстоятельствам дела. Это автономный предварительный режим, пока без языковой ИИ-модели.</p>');
+const input=document.createElement('textarea');input.rows=3;input.placeholder='Например: Почему вы соврали о том, что не выходили с ресепшена?';input.setAttribute('aria-label','Ваш вопрос подозреваемому');
+const send=document.createElement('button');send.className='btn';send.textContent='Задать вопрос';
+function submit(){const question=input.value.trim();if(!question)return;const answer=localWitnessReply(p,question);history.push({question,answer});s.interviews[p.id]=history;if(!s.asked.includes(p.id))s.asked.push(p.id);input.value='';draw();save()}
+send.onclick=submit;input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit()}});askBox.append(input,send);q.append(askBox);
+const confront=box('<h3>Предъявить улику</h3><p class="muted">Можно предъявить только уже изученные материалы. Реакция зависит от того, что персонаж знает.</p>');
+const sel=document.createElement('select');sel.innerHTML='<option value="">Выберите улику</option>'+clues.filter(c=>has(c.id)).map(c=>'<option value="'+c.id+'">'+escapeHtml(c.name)+'</option>').join('');
+const b=document.createElement('button');b.className='btn alt';b.textContent='Предъявить';b.onclick=()=>{const id=sel.value;if(!id)return;const responses={pavel:{panel:'Павел заметно напрягается. «Мой код? Его могли подсмотреть. Я не подходил к панели».',keybox:'«Ключ мог взять управляющий», — отвечает Павел, хотя журнал показывает, что тот уехал до начала ночной смены.',ledger:'Павел долго смотрит на страницу. «Это не моя фирма». Он не объясняет совпадение номера телефона.',printer:'Павел утверждает, что отчёт мог распечататься автоматически. На вопрос о пустом кресле отвечает уклончиво.'},elena:{glasses:'Елена подтверждает, что заходила к Виктору раньше вечером, но отрицает, что оставалась с ним после ужина.',clock:'«Он всегда говорил, что часы спешат», — отвечает Елена. Проверить это пока нечем.'},mark:{ledger:'Марк говорит, что подозревал Виктора в махинациях, но не знал получателя переводов.',keylog:'Марк отрицает, что возвращался в отель после отъезда.'},irina:{mud:'Ирина подтверждает, что ходила через коридор с коробками, но не может назвать точное время.',glasses:'Ирина говорит, что бокалы из кабинета мыла только горничная по утрам.'}};const msg=(responses[p.id]&&responses[p.id][id])||'Подозреваемый не может объяснить эту улику. Ответ записан, но сам по себе не доказывает причастность.';history.push({question:'Предъявлена улика: '+clues.find(c=>c.id===id).name,answer:msg});s.interviews[p.id]=history;if(!s.asked.includes(p.id))s.asked.push(p.id);draw();save()};confront.append(sel,b);q.append(confront);
+const close=document.createElement('button');close.className='btn alt';close.textContent='Вернуться к подозреваемым';close.onclick=()=>render();q.append(close);v.innerHTML='';v.append(q)
 }
 function renderAccusation(v){
 v.innerHTML=head('Предъявить обвинение','Выберите подозреваемого и проверьте свою догадку. Обоснование и собранные улики не обязательны.');
