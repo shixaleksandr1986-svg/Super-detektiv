@@ -98,21 +98,139 @@ if(/виктор|серов|погибш|убит|отношен|ссор|раз
 if(known)return known[1];
 return 'Я не понимаю, к чему вы клоните. Спросите иначе. Я могу рассказать о своём алиби, отношениях с Виктором, мотивах или о том, что знаю о работе отеля.';
 }
+const interrogationTrees={
+elena:{start:[
+{id:'elena_evening',label:'Проверить её алиби',question:'Вы сказали, что весь вечер читали. Кто-нибудь может подтвердить, что вы не выходили из номера?',answer:'«Наталья заходила ко мне по работе. После её ухода я была одна. Но я не обязана отчитываться о каждом шаге».',next:'alibi'},
+{id:'elena_victor',label:'Поговорить об отношениях с Виктором',question:'Что именно произошло между вами и Виктором в последние дни?',answer:'«Он стал скрытным. Мы спорили из-за будущего отеля, но в последнее время его больше тревожили чужие требования. Кажется, Марк снова требовал у него деньги».',next:'marriage'},
+{id:'elena_visit',label:'Уточнить визит горничной',question:'Зачем Наталья приходила к вам в номер и что могла там увидеть?',answer:'«Она принесла бельё и забрала использованные полотенца. На столе лежали мои бумаги, но я не думала, что кто-то станет в них копаться».',next:'maidvisit'}
+],nodes:{
+alibi:[
+{id:'elena_alibi_maid',label:'Почему вы упомянули Наталью?',question:'Почему вы сразу вспомнили именно Наталью?',answer:'«Потому что она единственная заходила ко мне. Но это не значит, что она видела, что я делала потом».',next:null},
+{id:'elena_alibi_corridor',label:'Мог ли кто-то видеть вас в коридоре?',question:'Кто мог подтвердить, что после десяти вы не выходили?',answer:'«Никто. Я была одна. Но Ирина ходила по служебному коридору и могла видеть движение на этаже».',next:null}
+],
+marriage:[
+{id:'elena_marriage_will',label:'Спросить о завещании',question:'Виктор собирался менять завещание?',answer:'«Он говорил, что хочет пересмотреть доли. Но больше всего его злили долги Марка. Он считал, что тот тянет отель на дно».',next:null},
+{id:'elena_marriage_argument',label:'Уточнить последний конфликт',question:'О чём вы спорили в последний раз?',answer:'«О том, что Виктор кому-то платит и не объясняет мне зачем. Он сказал, что это личное дело. Я подумала, что речь о Марке или о ком-то из персонала».',next:null}
+],
+maidvisit:[
+{id:'elena_maid_papers',label:'Какие бумаги лежали на столе?',question:'Что именно Наталья могла увидеть среди ваших бумаг?',answer:'«Медицинские документы. Я не хотела, чтобы Виктор или кто-то ещё узнал о них раньше времени. Наталья могла случайно заметить название клиники».',next:null,requires:'cliniccheck'},
+{id:'elena_maid_reaction',label:'Почему вы не пожаловались на неё?',question:'Если Наталья рылась в ваших вещах, почему вы не сообщили администрации?',answer:'«Я не видела, чтобы она что-то брала. И не хотела поднимать шум из-за личных бумаг. Возможно, я зря ей доверяла».',next:null}
+]
+}},
+mark:{start:[
+{id:'mark_money',label:'Начать с долга Виктору',question:'Почему Виктор требовал от вас 4,8 миллиона?',answer:'«Это был спор партнёров. Но Павел тоже крутил деньги отеля. Серов собирался разобраться с ним, прежде чем предъявлять претензии мне».',next:'debt'},
+{id:'mark_route',label:'Проверить время отъезда',question:'Вы утверждаете, что уехали до десяти. Кто видел, как вы покидали отель?',answer:'«Никто конкретно. Я не устраивал прощаний. На заправке меня снимала камера, проверьте её».',next:'departure'},
+{id:'mark_serov',label:'Спросить о последнем разговоре с Серовым',question:'О чём вы говорили с Виктором перед его смертью?',answer:'«Он был взбешён из-за пропавших денег и какой-то личной истории. Я видел, как он разговаривал с Натальей, но не слышал слов».',next:'lasttalk'}
+],nodes:{
+debt:[
+{id:'mark_debt_pavel',label:'Уточнить роль Павла',question:'Откуда вы знаете о махинациях Павла?',answer:'«Виктор показывал мне странные платежи. Телефон получателя был связан с Павлом. Но тот мог быть не единственным, кто пользовался бухгалтерией».',next:null},
+{id:'mark_debt_evidence',label:'Спросить, что скрывает сам Марк',question:'Вы ведь тоже скрываете часть финансовых операций?',answer:'«Я скрываю долг, а не убийство. Если хотите ловить меня на лжи, проверьте документы о займе и время на заправке».',next:null}
+],
+departure:[
+{id:'mark_departure_fuel',label:'Обсудить запись заправки',question:'Запись на заправке подтверждает только время прибытия. Почему вы не называете точное время выезда?',answer:'«Потому что не смотрел на часы. Я мог задержаться в пробке. Но после заправки назад не возвращался».',next:null},
+{id:'mark_departure_staff',label:'Спросить, кто мог подтвердить его маршрут',question:'Кто в отеле знал, что вы собираетесь уехать?',answer:'«Павел видел меня в холле. Ирина могла заметить машину через кухонный двор. Спросите их».',next:null}
+],
+lasttalk:[
+{id:'mark_talk_maid',label:'Уточнить разговор с Натальей',question:'Почему Виктор разговаривал с горничной?',answer:'«Не знаю. Она вышла из его кабинета раздражённой. Я решил, что речь о работе, но теперь сомневаюсь».',next:null},
+{id:'mark_talk_money',label:'Вернуться к личной истории',question:'Что за личная история тревожила Виктора?',answer:'«Он сказал, что кто-то пытается выманить у него деньги под выдуманным предлогом. Я решил, что это очередная проблема с поставщиками».',next:null}
+]
+}},
+pavel:{start:[
+{id:'pavel_camera',label:'Спросить об отключённой камере',question:'Кто мог отключить камеру коридора вашим кодом?',answer:'«Код знали не только я. Сотрудники часто стояли рядом, когда я работал с панелью. Наталья тоже несколько раз приносила бельё к стойке».',next:'camera'},
+{id:'pavel_keys',label:'Разобраться с мастер-ключом',question:'Кто ещё мог открыть ящик с мастер-ключами?',answer:'«Управляющий и я. Но управляющий уехал. Впрочем, ящик открывается не только моим присутствием, а ключ на минуту мог взять любой, кто знал, где он лежит».',next:'keys'},
+{id:'pavel_money',label:'Поговорить о переводах',question:'Почему деньги отеля уходили на фирму, связанную с вашим номером?',answer:'«Это не так просто. Виктор знал о платежах, но не всё было оформлено на меня. Марк тоже имел доступ к финансовым документам».',next:'money'}
+],nodes:{
+camera:[
+{id:'pavel_camera_code',label:'Кто мог подсмотреть код?',question:'Кто чаще всего находился рядом, когда вы вводили код?',answer:'«Горничные проходили мимо постоянно. Наталья могла видеть клавиатуру, когда приносила бельё. Но я не утверждаю, что она это сделала».',next:null},
+{id:'pavel_camera_absence',label:'Проверить своё алиби',question:'Почему в 22:14 ваше кресло оказалось пустым?',answer:'«Я отходил ненадолго. Не хотел говорить об этом, потому что тогда пришлось бы объяснять и другие вещи. Но я не убивал Виктора».',next:null}
+],
+keys:[
+{id:'pavel_keys_access',label:'Кто знал место хранения ключа?',question:'Кто из персонала знал, где лежит мастер-ключ?',answer:'«Наталья убирала рядом с ресепшеном и могла видеть, как я открываю ящик. Ирина тоже проходила мимо, но ей это было ни к чему».',next:null},
+{id:'pavel_keys_log',label:'Почему подпись в журнале ваша?',question:'Вы лично подписали возврат ключа в 22:31?',answer:'«Подпись моя. Я мог поставить её позже, когда обнаружил ключ. Журнал не доказывает, кто держал его в руках».',next:null}
+],
+money:[
+{id:'pavel_money_mark',label:'Спросить о Марке',question:'Почему вы упомянули Марка?',answer:'«Он имел доступ к счетам как партнёр. Виктор подозревал его в долгах и требовал вернуть деньги. Но это не оправдывает мои переводы».',next:null},
+{id:'pavel_money_owner',label:'Уточнить, что знал Виктор',question:'Виктор собирался сообщить о ваших переводах полиции?',answer:'«Он обещал разобраться утром. Я боялся увольнения, но в ту ночь хотел только сохранить работу. Спросите Наталью: она видела, как я нервничал».',next:null}
+]
+}},
+irina:{start:[
+{id:'irina_kitchen',label:'Восстановить вечер на кухне',question:'Кто мог подтвердить, что вы были на кухне после десяти?',answer:'«Никто постоянно. Я ходила за коробками через служебный коридор. Там мелькнула Наталья с тележкой, но я не посмотрела на часы».',next:'kitchen'},
+{id:'irina_steps',label:'Поговорить о шагах в коридоре',question:'Вы говорили, что слышали шаги. В какую сторону они шли?',answer:'«От прачечной к лестнице. Я не видела человека, только услышала тележку и потом быстрые шаги. Это могла быть Наталья».',next:'sounds'},
+{id:'irina_viktor',label:'Спросить о конфликте с Виктором',question:'Почему Виктор хотел сократить именно вашу должность?',answer:'«Он хотел урезать расходы. Но у него был конфликт с Марком и с Павлом. Они оба приходили к нему с претензиями».',next:'conflict'}
+],nodes:{
+kitchen:[
+{id:'irina_kitchen_time',label:'Уточнить время',question:'Когда вы в последний раз видели Наталью?',answer:'«До половины одиннадцатого, наверное. Она сказала, что относит бельё. Я не могу поручиться за точное время».',next:null},
+{id:'irina_kitchen_route',label:'Проверить служебный маршрут',question:'Можно ли пройти от прачечной к кабинету незаметно?',answer:'«Да, если идти через боковой коридор. Персонал ходит там постоянно, поэтому никто не обращает внимания».',next:null}
+],
+sounds:[
+{id:'irina_sounds_cart',label:'Спросить о тележке',question:'Почему вы решили, что это была именно тележка Натальи?',answer:'«Колёсико у неё скрипит. Я узнаю этот звук. Но тележка могла быть и пустой, и с бельём».',next:null},
+{id:'irina_sounds_face',label:'Вы видели лицо?',question:'Вы уверены, что рядом была Наталья?',answer:'«Нет. Лица не видела. Я только предположила по звуку. Возможно, кто-то воспользовался её обычным маршрутом».',next:null}
+],
+conflict:[
+{id:'irina_conflict_mark',label:'Уточнить спор Марка и Виктора',question:'Что вы слышали об их ссоре?',answer:'«Марк требовал деньги. Виктор говорил, что больше не будет его прикрывать. Но Марк уехал, по крайней мере так он всем сказал».',next:null},
+{id:'irina_conflict_pavel',label:'Спросить о Павле',question:'Почему вы думаете, что Павел мог быть замешан?',answer:'«Он нервничал из-за проверок и часто спорил с Виктором. Но у него был доступ к камерам и ключам, это слишком очевидный след».',next:null}
+]
+}},
+maid:{start:[
+{id:'maid_room',label:'Вернуться к уборке номера Елены',question:'Вы говорили, что заходили к Елене. Что заметили в комнате?',answer:'«На столе лежали бумаги из клиники. Я не читала их, просто убрала со стола. Елена попросила никому не рассказывать о визите».',next:'room'},
+{id:'maid_victor',label:'Спросить о личных отношениях с Виктором',question:'Вы утверждаете, что почти не общались с Виктором. Тогда почему он разговаривал с вами отдельно?',answer:'«Он однажды попросил меня принести документы из номера Елены. Я не задавала вопросов. Потом он сказал, что заплатит за моё молчание, но я не поняла, что он имеет в виду».',next:'owner'},
+{id:'maid_route',label:'Проверить маршрут после десяти',question:'Кто может подтвердить, что вы были в прачечной после десяти?',answer:'«Никто точно. Я записала выдачу белья позже. Ирина могла слышать мою тележку, но не видела меня».',next:'route'}
+],nodes:{
+room:[
+{id:'maid_room_copy',label:'Спросить, копировала ли она бумаги',question:'Вы могли сделать копию медицинских документов Елены?',answer:'«В служебной комнате есть сканер, но я не помню, чтобы копировала именно её бумаги. У меня был доступ, как и у других сотрудников».',next:null,requires:'stafffile'},
+{id:'maid_room_secret',label:'Почему Елена просила молчать?',question:'Почему визит Елены в клинику должен был остаться тайной?',answer:'«Это её личное дело. Я не знаю подробностей. Но Виктор оплатил счёт, и, кажется, он тоже не хотел, чтобы об этом узнали».',next:null,requires:'cliniccheck'}
+],
+owner:[
+{id:'maid_owner_money',label:'Уточнить слова Виктора о деньгах',question:'Что Виктор имел в виду, когда говорил о плате за молчание?',answer:'«Я попросила помочь мне деньгами. Он сказал, что сначала проверит бумаги, а потом отказал. Это было унизительно».',next:null},
+{id:'maid_owner_argument',label:'Спросить о последней ссоре',question:'Вы ссорились с Виктором в день убийства?',answer:'«Мы поговорили в кабинете. Он сказал, что я пытаюсь его обмануть. Я ушла злая, но угроз ему не высказывала».',next:null,requires:'forgeddoc'}
+],
+route:[
+{id:'maid_route_printer',label:'Уточнить, пользовалась ли она сканером',question:'Вы заходили в служебную комнату к сканеру в ту ночь?',answer:'«Я иногда пользовалась им для рабочих листов. Но в тот вечер не помню. Спросите Павла, он отвечает за технику».',next:null,requires:'printlog'},
+{id:'maid_route_irina',label:'Спросить об Ирине',question:'Почему Ирина могла слышать вашу тележку, но не видеть вас?',answer:'«Служебный коридор поворачивает за прачечной. Там можно пройти к лестнице, не попадая на глаза кухне. Ирина часто ходит другим путём».',next:null}
+]
+}}
+};
+function renderQuestionChoices(container,p,tree,nodeId,history,draw){
+container.innerHTML='';
+const choices=nodeId==='start'?tree.start:(tree.nodes[nodeId]||[]);
+if(!choices.length){
+container.append(box('<p class="muted">Эта линия разговора исчерпана. Можно вернуться к выбору другой темы.</p>'));
+const back=document.createElement('button');back.className='btn alt';back.textContent='Выбрать другую тему';back.onclick=()=>{s.interviewNodes=s.interviewNodes||{};s.interviewNodes[p.id]='start';save();renderQuestionChoices(container,p,tree,'start',history,draw)};container.append(back);return;
+}
+choices.forEach(choice=>{
+const locked=choice.requires&&!has(choice.requires);
+const b=document.createElement('button');b.className='btn alt';b.textContent=choice.label+(locked?' · нужна улика':'');b.disabled=!!locked;
+b.onclick=()=>{
+history.push({question:choice.question,answer:choice.answer});
+s.interviews[p.id]=history;s.interviewNodes=s.interviewNodes||{};s.interviewNodes[p.id]=choice.next||'end';
+if(!s.asked.includes(p.id))s.asked.push(p.id);
+draw();
+renderQuestionChoices(container,p,tree,choice.next||'end',history,draw);
+save();
+};
+container.append(b);
+});
+}
 function openInterview(p){
-const v=document.querySelector('#view');const q=box('<div class="stamp">ПРОТОКОЛ ДОПРОСА · СВОБОДНЫЙ ВОПРОС</div><h2>'+p.name+'</h2><p class="muted">'+p.role+' · '+p.age+' лет</p><p>'+p.summary+'</p><div class="detail"><b>Алиби:</b> '+p.alibi+'</div>','card');
+const v=document.querySelector('#view');const q=box('<div class="stamp">ПРОТОКОЛ ДОПРОСА · ВЕТВЯЩИЕСЯ ВОПРОСЫ</div><h2>'+p.name+'</h2><p class="muted">'+p.role+' · '+p.age+' лет</p><p>'+p.summary+'</p><div class="detail"><b>Алиби:</b> '+p.alibi+'</div>','card');
 const history=s.interviews[p.id]||[];
 const transcript=box('<h3>Ход допроса</h3><div id="transcript" aria-live="polite"></div>');
 const list=transcript.querySelector('#transcript');
-function draw(){list.innerHTML='';if(!history.length)list.innerHTML='<p class="muted">Допрос ещё не начат. Задайте первый вопрос своими словами.</p>';history.forEach(item=>{const row=document.createElement('div');row.className='evidence';row.innerHTML='<b>Следователь:</b> '+escapeHtml(item.question)+'<br><b>'+escapeHtml(p.name)+':</b> '+escapeHtml(item.answer);list.append(row)})}
+function draw(){list.innerHTML='';if(!history.length)list.innerHTML='<p class="muted">Выберите тему, с которой начнёте разговор.</p>';history.forEach(item=>{const row=document.createElement('div');row.className='evidence';row.innerHTML='<b>Следователь:</b> '+escapeHtml(item.question)+'<br><b>'+escapeHtml(p.name)+':</b> '+escapeHtml(item.answer);list.append(row)})}
 draw();q.append(transcript);
-const askBox=box('<h3>Ваш вопрос</h3><p class="muted">Пишите свободно. Персонаж отвечает по известным ему обстоятельствам дела. Это автономный предварительный режим, пока без языковой ИИ-модели.</p>');
-const input=document.createElement('textarea');input.rows=3;input.placeholder='Например: Почему вы соврали о том, что не выходили с ресепшена?';input.setAttribute('aria-label','Ваш вопрос подозреваемому');
-const send=document.createElement('button');send.className='btn';send.textContent='Задать вопрос';
+const tree=interrogationTrees[p.id]||interrogationTrees.maid;
+const guide=box('<h3>Выберите вопрос</h3><p class="muted">Ваш выбор меняет дальнейшие вопросы. Разные темы открывают разные ответы и выводят на других людей. Некоторые уточнения доступны только после изучения улик.</p><div id="questionChoices" class="grid"></div>');
+const choices=guide.querySelector('#questionChoices');
+const current=(s.interviewNodes&&s.interviewNodes[p.id])||'start';
+renderQuestionChoices(choices,p,tree,current,history,draw);q.append(guide);
+const free=box('<h3>Свободный вопрос</h3><p class="muted">Можно задать собственный вопрос. Этот режим работает отдельно от сюжетных веток.</p>');
+const input=document.createElement('textarea');input.rows=2;input.placeholder='Напишите свой вопрос...';input.setAttribute('aria-label','Свободный вопрос подозреваемому');
+const send=document.createElement('button');send.className='btn';send.textContent='Задать свой вопрос';
 function submit(){const question=input.value.trim();if(!question)return;const answer=localWitnessReply(p,question);history.push({question,answer});s.interviews[p.id]=history;if(!s.asked.includes(p.id))s.asked.push(p.id);input.value='';draw();save()}
-send.onclick=submit;input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit()}});askBox.append(input,send);q.append(askBox);
+send.onclick=submit;input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit()}});free.append(input,send);q.append(free);
 const confront=box('<h3>Предъявить улику</h3><p class="muted">Можно предъявить только уже изученные материалы. Реакция зависит от того, что персонаж знает.</p>');
 const sel=document.createElement('select');sel.innerHTML='<option value="">Выберите улику</option>'+clues.filter(c=>has(c.id)).map(c=>'<option value="'+c.id+'">'+escapeHtml(c.name)+'</option>').join('');
-const b=document.createElement('button');b.className='btn alt';b.textContent='Предъявить';b.onclick=()=>{const id=sel.value;if(!id)return;const responses={pavel:{panel:'Павел заметно напрягается. «Мой код? Его могли подсмотреть. Я не подходил к панели».',keybox:'«Ключ мог взять управляющий», — отвечает Павел, хотя журнал показывает, что тот уехал до начала ночной смены.',ledger:'Павел долго смотрит на страницу. «Это не моя фирма». Он не объясняет совпадение номера телефона.',printer:'Павел утверждает, что отчёт мог распечататься автоматически. На вопрос о пустом кресле отвечает уклончиво.'},elena:{glasses:'Елена подтверждает, что заходила к Виктору раньше вечером, но отрицает, что оставалась с ним после ужина.',clock:'«Он всегда говорил, что часы спешат», — отвечает Елена. Проверить это пока нечем.'},mark:{ledger:'Марк говорит, что подозревал Виктора в махинациях, но не знал получателя переводов.',keylog:'Марк отрицает, что возвращался в отель после отъезда.'},irina:{mud:'Ирина подтверждает, что ходила через коридор с коробками, но не может назвать точное время.',glasses:'Ирина говорит, что бокалы из кабинета мыла только горничная по утрам.'}};const msg=(responses[p.id]&&responses[p.id][id])||'Подозреваемый не может объяснить эту улику. Ответ записан, но сам по себе не доказывает причастность.';history.push({question:'Предъявлена улика: '+clues.find(c=>c.id===id).name,answer:msg});s.interviews[p.id]=history;if(!s.asked.includes(p.id))s.asked.push(p.id);draw();save()};confront.append(sel,b);q.append(confront);
+const b=document.createElement('button');b.className='btn alt';b.textContent='Предъявить';b.onclick=()=>{const id=sel.value;if(!id)return;const responses={pavel:{panel:'Павел заметно напрягается. «Мой код? Его могли подсмотреть. Я не подходил к панели».',keybox:'«Ключ мог взять управляющий», — отвечает Павел, хотя журнал показывает, что тот уехал до начала ночной смены.',ledger:'Павел долго смотрит на страницу. «Это не моя фирма». Он не объясняет совпадение номера телефона.',printer:'Павел утверждает, что отчёт мог распечататься автоматически. На вопрос о пустом кресле отвечает уклончиво.'},elena:{glasses:'Елена подтверждает, что заходила к Виктору раньше вечером, но отрицает, что оставалась с ним после ужина.',clock:'«Он всегда говорил, что часы спешат», — отвечает Елена. Проверить это пока нечем.'},mark:{ledger:'Марк говорит, что подозревал Виктора в махинациях, но не знал получателя переводов.',keylog:'Марк отрицает, что возвращался в отель после отъезда.'},irina:{mud:'Ирина подтверждает, что ходила через коридор с коробками, но не может назвать точное время.',glasses:'Ирина говорит, что бокалы из кабинета мыла только горничная по утрам.'},maid:{forgeddoc:'Наталья говорит, что Елена сама оставила бумаги в номере, но не объясняет, почему копия оказалась у Виктора.'}};const msg=(responses[p.id]&&responses[p.id][id])||'Подозреваемый не может объяснить эту улику. Ответ записан, но сам по себе не доказывает причастность.';history.push({question:'Предъявлена улика: '+clues.find(c=>c.id===id).name,answer:msg});s.interviews[p.id]=history;if(!s.asked.includes(p.id))s.asked.push(p.id);draw();save()};confront.append(sel,b);q.append(confront);
 const close=document.createElement('button');close.className='btn alt';close.textContent='Вернуться к подозреваемым';close.onclick=()=>render();q.append(close);v.innerHTML='';v.append(q)
 }
 function renderAccusation(v){
